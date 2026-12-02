@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Asia/Jakarta
+    open-pull-requests-limit: 10
+    labels: [dependencies, java]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      test-deps:
+        patterns: ["org.junit*", "com.fasterxml.jackson*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Asia/Jakarta
+    labels: [dependencies, github-actions]
+    commit-message:
+      prefix: "chore(ci)"
