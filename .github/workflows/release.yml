@@ -1,0 +1,104 @@
+name: Release
+
+# Rilis ke Maven Central (io.github.persislabs:persis-times).
+#
+# - Push tag `vX.Y.Z` → uji penuh, tanda tangani, unggah, dan rilis otomatis ke Maven Central, lalu buat GitHub
+#   Release dengan catatan dari CHANGELOG.md. Tag harus sama dengan `version` di gradle.properties (tanpa -SNAPSHOT).
+# - Jalankan manual (workflow_dispatch):
+#     dry-run → uji + tanda tangani + publishToMavenLocal; tidak ada yang diunggah. Cocok untuk mengecek secrets.
+#     upload  → unggah ke Central Portal tanpa rilis; deployment ditinjau dan dirilis manual di
+#               https://central.sonatype.com/publishing/deployments
+#
+# Secrets yang dibutuhkan: MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD (user token Central Portal),
+# SIGNING_KEY (kunci privat GPG ASCII-armored), SIGNING_KEY_PASSWORD (passphrase-nya).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (tanpa unggah) atau upload (unggah, rilis manual di portal)"
+        type: choice
+        options: [dry-run, upload]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: maven-central
+    permissions:
+      contents: write
+    env:
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cek versi & secrets
+        id: meta
+        env:
+          MODE: ${{ github.event_name == 'push' && 'release' || inputs.mode }}
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Versi: $version, mode: $MODE"
+          if [ -z "$ORG_GRADLE_PROJECT_signingInMemoryKey" ] || [ -z "$ORG_GRADLE_PROJECT_signingInMemoryKeyPassword" ]; then
+            echo "::error::Secret SIGNING_KEY / SIGNING_KEY_PASSWORD belum diisi."; exit 1
+          fi
+          if [ "$MODE" != "dry-run" ]; then
+            if [ -z "$ORG_GRADLE_PROJECT_mavenCentralUsername" ] || [ -z "$ORG_GRADLE_PROJECT_mavenCentralPassword" ]; then
+              echo "::error::Secret MAVEN_CENTRAL_USERNAME / MAVEN_CENTRAL_PASSWORD belum diisi."; exit 1
+            fi
+            case "$version" in *-SNAPSHOT)
+              echo "::error::Versi $version masih -SNAPSHOT; Maven Central hanya menerima versi rilis."; exit 1;;
+            esac
+          fi
+          if [ "$MODE" = "release" ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} tidak cocok dengan version=$version di gradle.properties."; exit 1
+          fi
+
+      - name: Uji penuh (paritas + contoh README + Checkstyle)
+        run: ./gradlew build --console=plain
+
+      - name: Dry-run (tanda tangani + publishToMavenLocal)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run'
+        run: |
+          ./gradlew publishToMavenLocal --console=plain
+          ls -l ~/.m2/repository/io/github/persislabs/persis-times/*/
+
+      - name: Unggah ke Central Portal (rilis manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'upload'
+        run: ./gradlew publishToMavenCentral --no-configuration-cache --console=plain
+
+      - name: Unggah & rilis ke Maven Central
+        if: github.event_name == 'push'
+        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache --console=plain
+
+      - name: GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on && /^\[[^]]+\]: / { next }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
