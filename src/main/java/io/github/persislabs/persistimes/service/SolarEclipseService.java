@@ -1461,50 +1461,78 @@ public class SolarEclipseService {
         private final double ba;
         private final double ab;
 
-            // hitung semua P
-            Double jdSolarEclipseP1TD = null;
-            Double jdSolarEclipseP2TD = null;
-            Double jdSolarEclipseP3TD = null;
-            Double jdSolarEclipseP4TD = null;
+        // hitung semua P
+        Double jdSolarEclipseP1TD = null;
+        Double jdSolarEclipseP2TD = null;
+        Double jdSolarEclipseP3TD = null;
+        Double jdSolarEclipseP4TD = null;
 
-            Double jdSolarEclipseP1UT = null;
-            Double jdSolarEclipseP2UT = null;
-            Double jdSolarEclipseP3UT = null;
-            Double jdSolarEclipseP4UT = null;
+        Double jdSolarEclipseP1UT = null;
+        Double jdSolarEclipseP2UT = null;
+        Double jdSolarEclipseP3UT = null;
+        Double jdSolarEclipseP4UT = null;
 
-            Double ldP1 = null, ldP2 = null, ldP3 = null, ldP4 = null;
-            Double piP1 = null, piP2 = null, piP3 = null, piP4 = null;
-            Double altP1 = null, altP2 = null, altP3 = null, altP4 = null;
-            Double azmP1 = null, azmP2 = null, azmP3 = null, azmP4 = null;
+        Double ldP1 = null;
+        Double ldP2 = null;
+        Double ldP3 = null;
+        Double ldP4 = null;
+        Double piP1 = null;
+        Double piP2 = null;
+        Double piP3 = null;
+        Double piP4 = null;
+        Double altP1 = null;
+        Double altP2 = null;
+        Double altP3 = null;
+        Double altP4 = null;
+        Double azmP1 = null;
+        Double azmP2 = null;
+        Double azmP3 = null;
+        Double azmP4 = null;
 
-            // hitung semua U
-            Double jdSolarEclipseU1TD = null;
-            Double jdSolarEclipseU2TD = null;
-            Double jdSolarEclipseU3TD = null;
-            Double jdSolarEclipseU4TD = null;
+        // hitung semua U
+        Double jdSolarEclipseU1TD = null;
+        Double jdSolarEclipseU2TD = null;
+        Double jdSolarEclipseU3TD = null;
+        Double jdSolarEclipseU4TD = null;
 
-            Double jdSolarEclipseU1UT = null;
-            Double jdSolarEclipseU2UT = null;
-            Double jdSolarEclipseU3UT = null;
-            Double jdSolarEclipseU4UT = null;
+        Double jdSolarEclipseU1UT = null;
+        Double jdSolarEclipseU2UT = null;
+        Double jdSolarEclipseU3UT = null;
+        Double jdSolarEclipseU4UT = null;
 
-            Double altU1 = null, altU2 = null, altU3 = null, altU4 = null;
-            Double azmU1 = null, azmU2 = null, azmU3 = null, azmU4 = null;
+        Double altU1 = null;
+        Double altU2 = null;
+        Double altU3 = null;
+        Double altU4 = null;
+        Double azmU1 = null;
+        Double azmU2 = null;
+        Double azmU3 = null;
+        Double azmU4 = null;
 
-            Double piU1 = null, piU2 = null, piU3 = null, piU4 = null;
-            Double ldU1 = null, ldU2 = null, ldU3 = null, ldU4 = null;
+        Double piU1 = null;
+        Double piU2 = null;
+        Double piU3 = null;
+        Double piU4 = null;
+        Double ldU1 = null;
+        Double ldU2 = null;
+        Double ldU3 = null;
+        Double ldU4 = null;
 
-            // hitung semua C
-            Double jdSolarEclipseC1TD = null;
-            Double jdSolarEclipseC2TD = null;
-            Double jdSolarEclipseC1UT = null;
-            Double jdSolarEclipseC2UT = null;
+        // hitung semua C
+        Double jdSolarEclipseC1TD = null;
+        Double jdSolarEclipseC2TD = null;
+        Double jdSolarEclipseC1UT = null;
+        Double jdSolarEclipseC2UT = null;
 
-            Double altC1 = null, altC2 = null;
-            Double azmC1 = null, azmC2 = null;
+        Double altC1 = null;
+        Double altC2 = null;
+        Double azmC1 = null;
+        Double azmC2 = null;
 
-            Double piC1 = null, piC2 = null;
-            Double ldC1 = null, ldC2 = null;
+        Double piC1 = null;
+        Double piC2 = null;
+        Double ldC1 = null;
+        Double ldC2 = null;
 
         GlobalContacts(double t0, double dt, double jde2, double[] x, double[] y, double[] d, double[] mu,
                 double[] l1, double[] l2, double e2, double ba, double ab) {

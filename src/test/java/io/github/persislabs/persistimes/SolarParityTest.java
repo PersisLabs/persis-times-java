@@ -136,7 +136,7 @@ class SolarParityTest extends ParityTestBase {
                     s.solarEclipseLocal(a.i(0), a.i(1), a.d(2), a.d(3), a.d(4), a.d(5), a.d(6), a.d(7)),
                     LOCAL_KEYS);
             case "solarEclipseGlobalRangeHijri" ->
-                    mapAll(s.solarEclipseGlobalRangeHijri(a.i(0), a.i(1), ts(a.s(2))), GLOBAL_SUM_KEYS);
+                mapAll(s.solarEclipseGlobalRangeHijri(a.i(0), a.i(1), ts(a.s(2))), GLOBAL_SUM_KEYS);
             case "solarEclipseLocalRangeHijri" -> mapAll(s.solarEclipseLocalRangeHijri(a.i(0), a.i(1), a.d(2),
                     a.d(3), a.d(4), a.d(5), a.d(6), a.d(7), ts(a.s(8))), LOCAL_SUM_KEYS);
             default -> throw new IllegalArgumentException("fn tidak dikenal: " + fn);

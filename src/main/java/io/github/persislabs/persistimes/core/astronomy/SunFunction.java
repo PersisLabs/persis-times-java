@@ -788,7 +788,15 @@ public class SunFunction {
         double cjdn;
         double jdGS = 0.0;
         double jdEGS;
-        double dltS, sdS, eot, rfS, dip, altTS, coshaS, haS, kwd;
+        double dltS;
+        double sdS;
+        double eot;
+        double rfS;
+        double dip;
+        double altTS;
+        double coshaS;
+        double haS;
+        double kwd;
         double jSunSet = 17.0;
 
         // ✅ FIX: Konversi jdNM ke local calendar day
@@ -829,7 +837,15 @@ public class SunFunction {
         double cjdn;
         double jdGS = 0.0;
         double jdEGS;
-        double dltS, sdS, eot, rfS, dip, altTS, coshaS, haS, kwd;
+        double dltS;
+        double sdS;
+        double eot;
+        double rfS;
+        double dip;
+        double altTS;
+        double coshaS;
+        double haS;
+        double kwd;
         double jSunSet = 17.0;
 
         // ✅ FIX: Konversi jdNM ke local calendar day

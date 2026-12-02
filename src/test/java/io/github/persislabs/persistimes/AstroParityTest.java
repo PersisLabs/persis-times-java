@@ -63,26 +63,26 @@ class AstroParityTest extends ParityTestBase {
             case "sn.termY" -> sn.termY(a.d(0), a.d(1));
             case "sn.termN" -> sn.termN(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.parallaxInTheSunRightAscension" ->
-                    sn.parallaxInTheSunRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.parallaxInTheSunRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.parallaxInTheSunAltitude" ->
-                    sn.parallaxInTheSunAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.parallaxInTheSunAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.atmosphericRefractionFromAirlessAltitude" ->
-                    sn.atmosphericRefractionFromAirlessAltitude(a.d(0), a.d(1), a.d(2));
+                sn.atmosphericRefractionFromAirlessAltitude(a.d(0), a.d(1), a.d(2));
             case "sn.sunTopocentricLongitude" -> sn.sunTopocentricLongitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricLatitude" -> sn.sunTopocentricLatitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricRightAscension" ->
-                    sn.sunTopocentricRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.sunTopocentricRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricDeclination" ->
-                    sn.sunTopocentricDeclination(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.sunTopocentricDeclination(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricGreenwichHourAngle" ->
-                    sn.sunTopocentricGreenwichHourAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.sunTopocentricGreenwichHourAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricLocalHourAngel" ->
-                    sn.sunTopocentricLocalHourAngel(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.sunTopocentricLocalHourAngel(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricAzimuth" -> sn.sunTopocentricAzimuth(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.sunTopocentricAltitude" ->
-                    sn.sunTopocentricAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4), a.d(5), a.d(6), a.s(7));
+                sn.sunTopocentricAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4), a.d(5), a.d(6), a.s(7));
             case "sn.sunTopocentricSemidiameter" ->
-                    sn.sunTopocentricSemidiameter(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                sn.sunTopocentricSemidiameter(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.equationOfTime" -> sn.equationOfTime(a.d(0), a.d(1));
             case "sn.jdGhurubSyams" -> sn.jdGhurubSyams(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "sn.jdGhurubSyams2" -> sn.jdGhurubSyams2(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
@@ -104,46 +104,46 @@ class AstroParityTest extends ParityTestBase {
             case "mn.moonSunGeocentricElongation" -> mn.moonSunGeocentricElongation(a.d(0), a.d(1));
             case "mn.moonGeocentricPhaseAngle" -> mn.moonGeocentricPhaseAngle(a.d(0), a.d(1));
             case "mn.moonGeocentricDiskIlluminatedFraction" ->
-                    mn.moonGeocentricDiskIlluminatedFraction(a.d(0), a.d(1));
+                mn.moonGeocentricDiskIlluminatedFraction(a.d(0), a.d(1));
             case "mn.moonGeocentricBrightLimbAngle" -> mn.moonGeocentricBrightLimbAngle(a.d(0), a.d(1));
             case "mn.termN" -> mn.termN(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.parallaxInTheMoonRightAscension" ->
-                    mn.parallaxInTheMoonRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.parallaxInTheMoonRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.atmosphericRefractionFromApparentAltitude" ->
-                    mn.atmosphericRefractionFromApparentAltitude(a.d(0), a.d(1), a.d(2));
+                mn.atmosphericRefractionFromApparentAltitude(a.d(0), a.d(1), a.d(2));
             case "mn.parallaxInTheMoonAltitude" ->
-                    mn.parallaxInTheMoonAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.parallaxInTheMoonAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricLongitude" ->
-                    mn.moonTopocentricLongitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricLongitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricLatitude" ->
-                    mn.moonTopocentricLatitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricLatitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricRightAscension" ->
-                    mn.moonTopocentricRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricRightAscension(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricDeclination" ->
-                    mn.moonTopocentricDeclination(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricDeclination(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricGreenwichHourAngle" ->
-                    mn.moonTopocentricGreenwichHourAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricGreenwichHourAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricLocalHourAngel" ->
-                    mn.moonTopocentricLocalHourAngel(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricLocalHourAngel(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricSemidiameter" ->
-                    mn.moonTopocentricSemidiameter(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricSemidiameter(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricAzimuth" ->
-                    mn.moonTopocentricAzimuth(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricAzimuth(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricAltitude" ->
-                    mn.moonTopocentricAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4), a.d(5), a.d(6), a.s(7));
+                mn.moonTopocentricAltitude(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4), a.d(5), a.d(6), a.s(7));
             case "mn.moonSunTopocentricElongation" ->
-                    mn.moonSunTopocentricElongation(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonSunTopocentricElongation(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricPhaseAngle" ->
-                    mn.moonTopocentricPhaseAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricPhaseAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricDiskIlluminatedFraction" ->
-                    mn.moonTopocentricDiskIlluminatedFraction(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricDiskIlluminatedFraction(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonTopocentricBrightLimbAngle" ->
-                    mn.moonTopocentricBrightLimbAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
+                mn.moonTopocentricBrightLimbAngle(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4));
             case "mn.moonPhasesModified" -> mn.moonPhasesModified(a.i(0), a.i(1), a.i(2));
             case "mn.jdeEclipseModified" -> mn.jdeEclipseModified(a.i(0), a.i(1), a.i(2));
             case "mn.geocentricConjunction" -> mn.geocentricConjunction(a.i(0), a.i(1), a.d(2), a.s(3));
             case "mn.topocentricConjunction" ->
-                    mn.topocentricConjunction(a.i(0), a.i(1), a.d(2), a.d(3), a.d(4), a.d(5), a.s(6));
+                mn.topocentricConjunction(a.i(0), a.i(1), a.d(2), a.d(3), a.d(4), a.d(5), a.s(6));
             case "mn.moonTransitRiseSet" -> mn.moonTransitRiseSet(a.i(0), a.i(1), a.i(2), a.d(3), a.d(4), a.d(5),
                     a.d(6), a.s(7), a.i(8));
             default -> throw new IllegalArgumentException("fn tidak dikenal: " + fn);

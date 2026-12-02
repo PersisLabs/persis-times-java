@@ -35,7 +35,8 @@ import java.util.stream.Stream;
  * <p>Di README, baris {@code package} dan header file tidak ditampilkan agar contoh ringkas.
  */
 public final class ReadmeExamples {
-    private static final Pattern HEADER = Pattern.compile("/\\*\\*\\n \\* Created by IntelliJ IDEA\\.[\\s\\S]*?\\*/\\n");
+    private static final Pattern HEADER =
+            Pattern.compile("/\\*\\*\\n \\* Created by IntelliJ IDEA\\.[\\s\\S]*?\\*/\\n");
 
     private ReadmeExamples() {
     }

@@ -1040,6 +1040,8 @@ public class MoonFunction {
                 case "SET":
                     m = m + ha0 / 360;
                     break;
+                default:
+                    break;
             }
 
             m = this.mf.mod(m, 1);
@@ -1101,6 +1103,8 @@ public class MoonFunction {
                                         Math.cos(this.mf.rad(deltaM)) *
                                         Math.cos(this.mf.rad(gLat)) *
                                         Math.sin(this.mf.rad(ha)));
+                        break;
+                    default:
                         break;
                 }
 

@@ -111,7 +111,10 @@ public final class Dart {
         return neg ? "-" + out : out;
     }
 
-    /** JS {@code String(x)} / template {@code `${x}`}: seperti {@link #str(double)} tetapi bilangan bulat tanpa ".0". */
+    /**
+     * JS {@code String(x)} / template {@code `${x}`}: seperti {@link #str(double)} tetapi bilangan bulat
+     * tanpa ".0".
+     */
     public static String jsStr(double x) {
         String s = str(x);
         if (s.equals("-0.0")) {

@@ -4,6 +4,12 @@ import java.security.MessageDigest
 
 plugins {
     `java-library`
+    checkstyle
+}
+
+checkstyle {
+    toolVersion = "14.5.0"
+    maxWarnings = 0
 }
 
 java {

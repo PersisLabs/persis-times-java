@@ -39,8 +39,8 @@ import java.util.function.UnaryOperator;
  * diunduh oleh task Gradle {@code fetchFixtures}).
  *
  * <p>Fixture dan hasil Java sama-sama diubah ke bentuk "polos": {@code Map<String,Object>}, {@code List<Object>},
- * {@link Long}/{@link Double}, {@link String}, {@link Boolean}, {@code null}. NaN/&plusmn;&infin; ditulis sebagai string
- * {@code "NaN"}, {@code "Infinity"}, {@code "-Infinity"} (sama dengan normalisasi fixture).
+ * {@link Long}/{@link Double}, {@link String}, {@link Boolean}, {@code null}. NaN/&plusmn;&infin; ditulis
+ * sebagai string {@code "NaN"}, {@code "Infinity"}, {@code "-Infinity"} (sama dengan normalisasi fixture).
  */
 public abstract class ParityTestBase {
     /**
