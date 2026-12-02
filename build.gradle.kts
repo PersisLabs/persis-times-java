@@ -40,6 +40,29 @@ dependencies {
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
 }
 
+// Contoh README siap jalan (src/examples): tidak ikut jar library.
+val examples: SourceSet = sourceSets.create("examples") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+fun registerExamples(name: String, desc: String, vararg extra: String) = tasks.register<JavaExec>(name) {
+    group = "documentation"
+    description = desc
+    classpath = examples.runtimeClasspath
+    mainClass = "io.github.persislabs.persistimes.examples.ReadmeExamples"
+    args(*extra)
+    systemProperty("persis.projectDir", layout.projectDirectory.asFile.absolutePath)
+    environment("TZ", "UTC")
+    jvmArgs("-Duser.timezone=UTC", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8")
+}
+
+registerExamples("examples", "Jalankan src/examples dan perbarui blok Hasil di README.md")
+val examplesCheck = registerExamples(
+    "examplesCheck", "Pastikan README.md sinkron dengan output src/examples", "--check",
+)
+tasks.check { dependsOn(examplesCheck) }
+
 // Fixture paritas dari https://github.com/PersisLabs/persis-times-fixtures, versi + sha256 dipin di
 // src/test/fixtures.lock.json. Diunduh sekali ke build/fixtures/<versi>.
 val fixturesLock = layout.projectDirectory.file("src/test/fixtures.lock.json")
