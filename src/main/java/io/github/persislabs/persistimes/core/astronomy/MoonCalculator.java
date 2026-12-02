@@ -1651,7 +1651,7 @@ public class MoonCalculator {
             alphaM00d = moonGeocentricRightAscension(jde00UT - 0, 0);
             alphaMp1d = moonGeocentricRightAscension(jde00UT + 1, 0);
 
-            if (trsType == "TRANSIT") {
+            if ("TRANSIT".equals(trsType)) {
                 deltaM00d = 0;
                 deltaMm1d = 0;
                 deltaMp1d = 0;
@@ -1699,6 +1699,8 @@ public class MoonCalculator {
                 case "SET":
                     m = m + ha0 / 360;
                     break;
+                default:
+                    break;
             }
 
             m = mf.mod(m, 1);
@@ -1719,7 +1721,7 @@ public class MoonCalculator {
                     360
                 );
 
-                if (trsType == "TRANSIT") {
+                if ("TRANSIT".equals(trsType)) {
                     deltaM = 0;
                 } else {
                     deltaM =
@@ -1758,6 +1760,8 @@ public class MoonCalculator {
                                         Math.cos(mf.rad(deltaM)) *
                                         Math.cos(mf.rad(gLat)) *
                                         Math.sin(mf.rad(ha)));
+                        break;
+                    default:
                         break;
                 }
 
