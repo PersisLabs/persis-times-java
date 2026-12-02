@@ -43,8 +43,7 @@ Maven:
 
 Butuh **Java 17** atau lebih baru (bytecode Java 17), jadi bisa dipakai juga dari **Kotlin** dan **Android**.
 
-> Publikasi ke Maven Central menyusul. Sementara itu, bangun jar dari sumber dengan `./gradlew jar`
-> (hasilnya di `build/libs/`).
+Tersedia di [Maven Central](https://central.sonatype.com/artifact/io.github.persislabs/persis-times).
 
 ## Akurasi: identik dengan versi Dart
 
