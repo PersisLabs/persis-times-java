@@ -2,9 +2,13 @@ import java.net.URI
 import javax.inject.Inject
 import java.security.MessageDigest
 
+import com.vanniktech.maven.publish.JavaLibrary
+import com.vanniktech.maven.publish.JavadocJar
+
 plugins {
     `java-library`
     checkstyle
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 checkstyle {
@@ -18,8 +22,6 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
-    withSourcesJar()
-    withJavadocJar()
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -44,6 +46,60 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.23.0")
+}
+
+// Publikasi ke Maven Central (Central Portal): ./gradlew publishToMavenCentral
+// Kredensial & kunci GPG dari env/properti: ORG_GRADLE_PROJECT_mavenCentralUsername, ..._mavenCentralPassword,
+// ..._signingInMemoryKey (armored), ..._signingInMemoryKeyPassword. Tanpa kunci, artefak tidak ditandatangani
+// (cukup untuk ./gradlew publishToMavenLocal).
+mavenPublishing {
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
+    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = true))
+    coordinates(group.toString(), "persis-times", version.toString())
+    pom {
+        name = "persis-times"
+        description = "Library hisab PERSIS TIMES untuk Java 17+ (juga Kotlin & Android): waktu salat, arah kiblat, " +
+            "kalender Hijriah (MABIMS/WH/UQ/KHGT), hisab awal bulan, visibilitas hilal, gerhana Bulan & Matahari. " +
+            "VSOP87D + ELPMPP02, paritas dengan package Dart persis_times."
+        url = "https://github.com/PersisLabs/persis-times-java"
+        inceptionYear = "2026"
+        licenses {
+            license {
+                name = "MIT License"
+                url = "https://opensource.org/licenses/MIT"
+                distribution = "repo"
+            }
+        }
+        developers {
+            developer {
+                id = "persislabs"
+                name = "PersisLabs"
+                url = "https://github.com/PersisLabs"
+                organization = "PersisLabs"
+                organizationUrl = "https://github.com/PersisLabs"
+            }
+            developer {
+                id = "hendisantika"
+                name = "Hendi Santika"
+                email = "hendisantika@gmail.com"
+                url = "https://github.com/hendisantika"
+                organization = "PersisLabs"
+                organizationUrl = "https://github.com/PersisLabs"
+            }
+        }
+        scm {
+            url = "https://github.com/PersisLabs/persis-times-java"
+            connection = "scm:git:https://github.com/PersisLabs/persis-times-java.git"
+            developerConnection = "scm:git:ssh://git@github.com/PersisLabs/persis-times-java.git"
+        }
+        issueManagement {
+            system = "GitHub"
+            url = "https://github.com/PersisLabs/persis-times-java/issues"
+        }
+    }
 }
 
 // Contoh README siap jalan (src/examples): tidak ikut jar library.
