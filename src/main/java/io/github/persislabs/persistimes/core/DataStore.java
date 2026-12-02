@@ -53,7 +53,7 @@ public final class DataStore {
         if (!NAME.matcher(name).matches()) {
             throw new IllegalArgumentException("Nama data tidak dikenal: " + name);
         }
-        String path = "data/" + name + ".bin";
+        String path = "/io/github/persislabs/persistimes/data/" + name + ".bin";
         try (InputStream raw = DataStore.class.getResourceAsStream(path)) {
             if (raw == null) {
                 throw new IllegalArgumentException("Resource data tidak ada: " + path);
