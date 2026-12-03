@@ -50,7 +50,7 @@ public final class RamadanHelper {
             TanggalSipil besok = Internal.normalisasiTanggal(thn, bln, tgl + 1);
             double jdv = jd.kmjd(besok.tanggal(), besok.bulan(), besok.tahun());
             double cjdn = Math.floor(jdv + 0.5);
-            int thnH = ((Number) jd.cjdnkh(cjdn, 2, 2, "THNH")).intValue();
+            int thnH = jd.cjdnKeHijriah(cjdn).tahun();
             RentangRamadan r = rentang(key, thnH);
             return cjdn >= r.awal() && cjdn < r.akhir();
         } catch (RuntimeException e) {

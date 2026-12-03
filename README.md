@@ -73,6 +73,15 @@ port TypeScript dan PHP.
   (`{required int blnH, ...}`) menjadi **overload** Java dengan urutan argumen sama dengan Dart: versi lengkap
   ditambah versi yang membuang parameter opsional dari belakang, mis. `mf.dhhms(x)`, `mf.dhhms(x, "HH:MM:SS", 0)`.
   Parameter opsional yang boleh kosong ditulis `null`.
+- Selain API paritas itu, tersedia API bertipe yang lebih nyaman:
+  - `Ihtiyath.builder().subuh(2).magrib(2).build()` (atau `Ihtiyath.semua(2)`) untuk
+    `salat.waktuSalatHarian(LocalDate, gLon, gLat, elev, tmZn, metode, ihtiyath)`, menggantikan 8 argumen
+    `Integer` nullable;
+  - `salat.jadwalSalat(awal, akhir, ...)` → `List<SalatHarian>` sebagai pengganti `getSalatRange`
+    (`List<Map<String, Object>>`);
+  - `hasil.asMap()` untuk mengiterasi semua waktu salat secara berurutan;
+  - `jd.jdKeHijriah(jd, tmZn)` / `jd.cjdnKeHijriah(cjdn)` → `TanggalHijriah` (tanggal, bulan, tahun, nama bulan,
+    hari, pasaran) sebagai pengganti `jdkh`/`cjdnkh` yang mengembalikan `Object`.
 - Model hasil berupa **`record`** (`hasil.subuh()`, `q.arahVincenty()`); enum memakai konstanta UPPER_SNAKE dengan
   `value()` yang mengembalikan nama Dart (`SalatStatus.BRIGHT.value()` → `"bright"`, `TimeScale.JD_UT`). Metode
   salat tersedia sebagai konstanta: `PrayerMethod.PERSATUAN_ISLAM`, `KEMENAG_RI`, `MUHAMMADIYAH`,
@@ -99,12 +108,13 @@ output aslinya, diperbarui dengan `./gradlew examples` dan dicek oleh `./gradlew
 ```java
 import io.github.persislabs.persistimes.core.math.MathFunction;
 import io.github.persislabs.persistimes.core.prayer.PrayerMethod;
+import io.github.persislabs.persistimes.model.salat.Ihtiyath;
 import io.github.persislabs.persistimes.model.salat.SalatDailyResult;
-import io.github.persislabs.persistimes.model.salat.SalatValue;
+import io.github.persislabs.persistimes.model.salat.SalatHarian;
 import io.github.persislabs.persistimes.service.SalatService;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /** Waktu salat harian &amp; bulanan (Jakarta, metode Persatuan Islam). */
 public final class Contoh01WaktuSalat {
@@ -120,18 +130,11 @@ public final class Contoh01WaktuSalat {
         double tmZn = 7;
 
         // 1) Jadwal satu hari. Setiap waktu berupa SalatValue(time: jam desimal | null, status).
-        // Catatan Java: parameter bernama Dart diganti overload; urutan argumen = urutan parameter Dart.
-        SalatDailyResult hari = salat.waktuSalatHarian(2, 12, 2026, gLon, gLat, elev, tmZn,
+        SalatDailyResult hari = salat.waktuSalatHarian(LocalDate.of(2026, 12, 2), gLon, gLat, elev, tmZn,
                 PrayerMethod.PERSATUAN_ISLAM);
         System.out.println("Jakarta, 2 Desember 2026 (Persatuan Islam):");
-        Map<String, SalatValue> jadwal = Map.of(
-                "subuh", hari.subuh(), "syuruk", hari.syuruk(), "duha", hari.duha(), "zuhur", hari.zuhur(),
-                "asar", hari.asar(), "magrib", hari.magrib(), "isya", hari.isya(), "nisfuLail", hari.nisfuLail());
-        for (String nama : List.of("subuh", "syuruk", "duha", "zuhur", "asar", "magrib", "isya", "nisfuLail")) {
-            SalatValue v = jadwal.get(nama);
-            System.out.printf(Locale.ROOT, "  %-9s %s%n", nama,
-                    v.isNormal() ? mf.dhhm(v.time()) : v.status().value());
-        }
+        hari.asMap().forEach((nama, v) -> System.out.printf(Locale.ROOT, "  %-9s %s%n", nama,
+                v.isNormal() ? mf.dhhm(v.time()) : v.status().value()));
 
         // 2) Bandingkan metode: sudut Subuh/Isya berbeda.
         System.out.println("\nSubuh & Isya per metode:");
@@ -142,24 +145,22 @@ public final class Contoh01WaktuSalat {
                     mf.dhhm(r.subuh().time()), mf.dhhm(r.isya().time()));
         }
 
-        // 3) Metode kustom + ihtiyath (menit pengaman) per waktu. Versi lengkap: ihtySubuh, ihtySyuruk, ihtyDuha,
-        //    ihtyZuhur, ihtyAsar, ihtyMagrib, ihtyIsya, ihtyNisfu, isRamadan (null = default).
-        SalatDailyResult kustom = salat.waktuSalatHarian(2, 12, 2026, gLon, gLat, elev, tmZn,
+        // 3) Metode kustom + ihtiyath (menit pengaman) per waktu; waktu yang tidak diisi = 0 menit.
+        SalatDailyResult kustom = salat.waktuSalatHarian(LocalDate.of(2026, 12, 2), gLon, gLat, elev, tmZn,
                 PrayerMethod.custom("Kustom -19/-17", -19, -17),
-                3, null, null, null, null, 3, null, null, null);
+                Ihtiyath.builder().subuh(3).magrib(3).build());
         System.out.printf(Locale.ROOT, "%nKustom -19/-17 (+3 menit): subuh %s, magrib %s%n",
                 mf.dhhm(kustom.subuh().time()), mf.dhhm(kustom.magrib().time()));
 
-        // 4) Jadwal rentang tanggal (mis. awal Ramadhan 1448 H). Nilai = jam desimal (Double) atau nama status.
-        List<Map<String, Object>> rentang = salat.getSalatRange(8, 2, 2027, 12, 2, 2027, gLon, gLat, elev, tmZn,
-                PrayerMethod.PERSATUAN_ISLAM);
+        // 4) Jadwal rentang tanggal (mis. awal Ramadhan 1448 H), satu SalatHarian per hari.
+        List<SalatHarian> rentang = salat.jadwalSalat(LocalDate.of(2027, 2, 8), LocalDate.of(2027, 2, 12),
+                gLon, gLat, elev, tmZn, PrayerMethod.PERSATUAN_ISLAM);
         System.out.println("\nTanggal      Subuh  Magrib Isya");
-        for (int i = 0; i < rentang.size(); i++) {
-            Map<String, Object> row = rentang.get(i);
-            System.out.printf(Locale.ROOT, "  %02d-02-2027 %s  %s  %s%n", 8 + i,
-                    mf.dhhm((Double) row.get("subuh")),
-                    mf.dhhm((Double) row.get("magrib")),
-                    mf.dhhm((Double) row.get("isya")));
+        for (SalatHarian h : rentang) {
+            System.out.printf(Locale.ROOT, "  %02d-%02d-%d %s  %s  %s%n", h.tanggal(), h.bulan(), h.tahun(),
+                    mf.dhhm(h.waktu().subuh().time()),
+                    mf.dhhm(h.waktu().magrib().time()),
+                    mf.dhhm(h.waktu().isya().time()));
         }
 
         // 5) Lintang tinggi: status bukan "normal" ketika Matahari tidak cukup turun.
@@ -288,6 +289,7 @@ Arah kiblat (Vincenty) & jarak:
 ```java
 import io.github.persislabs.persistimes.core.Dart;
 import io.github.persislabs.persistimes.core.astronomy.JulianDay;
+import io.github.persislabs.persistimes.core.astronomy.TanggalHijriah;
 import io.github.persislabs.persistimes.service.CalendarService;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -337,10 +339,9 @@ public final class Contoh03KalenderHijriah {
         System.out.println("\nJD 2 Des 2026 19:30 WIB = " + Dart.jsStr(jdNow));
         System.out.println("Kembali ke Masehi       = " + jd.jdkm(jdNow, 7) + " (jam " + jd.jdkm(jdNow, 7, "JAMDES")
                 + ")");
-        // jdkh/cjdnkh mengembalikan Object: String untuk teks, Integer untuk TGLH/BLNH/THNH.
-        System.out.println("Hijriah aritmetik       = " + jd.jdkh(jdNow, 7, 2, 2));
-        double cjdn = Math.floor(jdNow + 0.5 + 7.0 / 24);
-        System.out.println("Hari pasaran            = " + jd.cjdnkh(cjdn, "HARI") + " " + jd.cjdnkh(cjdn, "PASARAN"));
+        TanggalHijriah h = jd.jdKeHijriah(jdNow, 7); // record: tanggal, bulan, tahun, namaBulan, namaHari, pasaran
+        System.out.println("Hijriah aritmetik       = " + h.format());
+        System.out.println("Hari pasaran            = " + h.namaHari() + " " + h.pasaran());
     }
 }
 ```

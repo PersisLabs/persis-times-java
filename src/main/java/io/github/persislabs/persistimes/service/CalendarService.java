@@ -289,7 +289,7 @@ public class CalendarService {
         double jd = this.julDay.kmjd(tglM, blnM, thnM);
         double jdTarget = this.jdToCJDN(jd);
 
-        int thnH = Integer.parseInt(String.valueOf(this.julDay.cjdnkh(this.jdToCJDN(jd), 2, 2, "THNH")));
+        int thnH = this.julDay.cjdnKeHijriah(this.jdToCJDN(jd)).tahun();
 
         List<Double> abqList = new ArrayList<>();
 

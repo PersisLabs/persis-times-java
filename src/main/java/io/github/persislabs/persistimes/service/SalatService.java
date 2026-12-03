@@ -3,7 +3,9 @@ package io.github.persislabs.persistimes.service;
 import io.github.persislabs.persistimes.core.astronomy.JulianDay;
 import io.github.persislabs.persistimes.core.prayer.PrayerMethod;
 import io.github.persislabs.persistimes.core.prayer.WaktuSalat;
+import io.github.persislabs.persistimes.model.salat.Ihtiyath;
 import io.github.persislabs.persistimes.model.salat.SalatDailyResult;
+import io.github.persislabs.persistimes.model.salat.SalatHarian;
 import io.github.persislabs.persistimes.model.salat.SalatStatus;
 import io.github.persislabs.persistimes.model.salat.SalatValue;
 import java.time.LocalDate;
@@ -26,8 +28,16 @@ import java.util.Map;
 /**
  * Port {@code SalatService} (persis_times/lib/src/service/salat_service.dart).
  *
- * <p>Parameter bernama Dart ({@code ihty*}, {@code isRamadan}) → overload: versi tanpa opsi dan versi lengkap
- * dengan parameter boxed nullable (urutan sama dengan TS).
+ * <p>Untuk kode baru, pakai overload dengan {@link Ihtiyath} dan {@link LocalDate}:
+ *
+ * <pre>{@code
+ * SalatDailyResult hari = salat.waktuSalatHarian(LocalDate.of(2026, 12, 2), gLon, gLat, elev, tmZn,
+ *         PrayerMethod.PERSATUAN_ISLAM, Ihtiyath.builder().subuh(2).magrib(2).build());
+ * List<SalatHarian> jadwal = salat.jadwalSalat(awal, akhir, gLon, gLat, elev, tmZn, PrayerMethod.KEMENAG_RI);
+ * }</pre>
+ *
+ * <p>Overload dengan 8 parameter {@code Integer} nullable ({@code ihty*}) dan {@link #getSalatRange} adalah API
+ * paritas Dart (urutan parameter sama dengan TS) dan tetap dipertahankan.
  */
 public class SalatService {
     private final JulianDay julianDay = new JulianDay();
@@ -98,6 +108,43 @@ public class SalatService {
         return new SalatDailyResult(subuh, syuruk, duha, zuhur, asar, magrib, isya, nisfu);
     }
 
+    /** Waktu salat harian dengan {@link Ihtiyath}; Ramadan dideteksi otomatis. */
+    public SalatDailyResult waktuSalatHarian(int tglM, int blnM, int thnM, double gLon, double gLat, double elev,
+            double tmZn, PrayerMethod prayerMethod, Ihtiyath ihtiyath) {
+        return harian(tglM, blnM, thnM, gLon, gLat, elev, tmZn, prayerMethod, ihtiyath, null);
+    }
+
+    /**
+     * Waktu salat harian dengan {@link Ihtiyath} dan status Ramadan eksplisit.
+     *
+     * @param isRamadan hanya berpengaruh untuk metode yang Isya-nya berbasis interval setelah Magrib
+     *     (mis. Ummul Qura: 90 menit, 120 menit saat Ramadan)
+     */
+    public SalatDailyResult waktuSalatHarian(int tglM, int blnM, int thnM, double gLon, double gLat, double elev,
+            double tmZn, PrayerMethod prayerMethod, Ihtiyath ihtiyath, boolean isRamadan) {
+        return harian(tglM, blnM, thnM, gLon, gLat, elev, tmZn, prayerMethod, ihtiyath, isRamadan);
+    }
+
+    /** Waktu salat harian untuk {@code tanggal}, tanpa ihtiyath; Ramadan dideteksi otomatis. */
+    public SalatDailyResult waktuSalatHarian(LocalDate tanggal, double gLon, double gLat, double elev, double tmZn,
+            PrayerMethod prayerMethod) {
+        return waktuSalatHarian(tanggal, gLon, gLat, elev, tmZn, prayerMethod, Ihtiyath.NONE);
+    }
+
+    /** Waktu salat harian untuk {@code tanggal} dengan {@link Ihtiyath}; Ramadan dideteksi otomatis. */
+    public SalatDailyResult waktuSalatHarian(LocalDate tanggal, double gLon, double gLat, double elev, double tmZn,
+            PrayerMethod prayerMethod, Ihtiyath ihtiyath) {
+        return harian(tanggal.getDayOfMonth(), tanggal.getMonthValue(), tanggal.getYear(), gLon, gLat, elev, tmZn,
+                prayerMethod, ihtiyath, null);
+    }
+
+    private SalatDailyResult harian(int tglM, int blnM, int thnM, double gLon, double gLat, double elev,
+            double tmZn, PrayerMethod prayerMethod, Ihtiyath ihtiyath, Boolean isRamadan) {
+        Ihtiyath i = ihtiyath != null ? ihtiyath : Ihtiyath.NONE;
+        return waktuSalatHarian(tglM, blnM, thnM, gLon, gLat, elev, tmZn, prayerMethod, i.subuh(), i.syuruk(), null,
+                i.zuhur(), i.asar(), i.magrib(), i.isya(), null, isRamadan);
+    }
+
     private static SalatValue applyIhtiyath(WaktuSalat ws, SalatValue value, int iht) {
         if (value.status() != SalatStatus.NORMAL) {
             return value;
@@ -155,7 +202,48 @@ public class SalatService {
             int thnAkhir, double gLon, double gLat, double elev, double tmZn, PrayerMethod prayerMethod,
             Integer ihtySubuh, Integer ihtySyuruk, Integer ihtyDuha, Integer ihtyZuhur, Integer ihtyAsar,
             Integer ihtyMagrib, Integer ihtyIsya, Integer ihtyNisfu) {
+        Ihtiyath iht = new Ihtiyath(orZero(ihtySubuh), orZero(ihtySyuruk), orZero(ihtyZuhur), orZero(ihtyAsar),
+                orZero(ihtyMagrib), orZero(ihtyIsya));
         List<Map<String, Object>> results = new ArrayList<>();
+        for (SalatHarian h : rentang(tglAwal, blnAwal, thnAwal, tglAkhir, blnAkhir, thnAkhir, gLon, gLat, elev, tmZn,
+                prayerMethod, iht)) {
+            SalatDailyResult daily = h.waktu();
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("jd", h.jd());
+            row.put("subuh", v(daily.subuh()));
+            row.put("syuruk", v(daily.syuruk()));
+            row.put("duha", v(daily.duha()));
+            row.put("zuhur", v(daily.zuhur()));
+            row.put("asar", v(daily.asar()));
+            row.put("magrib", v(daily.magrib()));
+            row.put("isya", v(daily.isya()));
+            row.put("nisfuLail", v(daily.nisfuLail()));
+            results.add(row);
+        }
+        return results;
+    }
+
+    /** Jadwal salat dari {@code awal} sampai {@code akhir} (inklusif), tanpa ihtiyath. */
+    public List<SalatHarian> jadwalSalat(LocalDate awal, LocalDate akhir, double gLon, double gLat, double elev,
+            double tmZn, PrayerMethod prayerMethod) {
+        return jadwalSalat(awal, akhir, gLon, gLat, elev, tmZn, prayerMethod, Ihtiyath.NONE);
+    }
+
+    /**
+     * Jadwal salat dari {@code awal} sampai {@code akhir} (inklusif), satu {@link SalatHarian} per hari. Ramadan
+     * dideteksi otomatis per hari. Pengganti bertipe untuk {@link #getSalatRange}.
+     */
+    public List<SalatHarian> jadwalSalat(LocalDate awal, LocalDate akhir, double gLon, double gLat, double elev,
+            double tmZn, PrayerMethod prayerMethod, Ihtiyath ihtiyath) {
+        return rentang(awal.getDayOfMonth(), awal.getMonthValue(), awal.getYear(), akhir.getDayOfMonth(),
+                akhir.getMonthValue(), akhir.getYear(), gLon, gLat, elev, tmZn, prayerMethod,
+                ihtiyath != null ? ihtiyath : Ihtiyath.NONE);
+    }
+
+    private List<SalatHarian> rentang(int tglAwal, int blnAwal, int thnAwal, int tglAkhir, int blnAkhir,
+            int thnAkhir, double gLon, double gLat, double elev, double tmZn, PrayerMethod prayerMethod,
+            Ihtiyath iht) {
+        List<SalatHarian> results = new ArrayList<>();
 
         double jdStart = this.julianDay.kmjd(tglAwal, blnAwal, thnAwal, 12.0, tmZn);
         double jdEnd = this.julianDay.kmjd(tglAkhir, blnAkhir, thnAkhir, 12.0, tmZn);
@@ -167,20 +255,8 @@ public class SalatService {
 
             // isRamadan tidak diisi: dideteksi otomatis per hari.
             // CATATAN: ihtyDuha & ihtyNisfu tidak diteruskan (sama seperti Dart).
-            SalatDailyResult daily = this.waktuSalatHarian(tgl, bln, thn, gLon, gLat, elev, tmZn, prayerMethod,
-                    ihtySubuh, ihtySyuruk, null, ihtyZuhur, ihtyAsar, ihtyMagrib, ihtyIsya, null, null);
-
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("jd", jd);
-            row.put("subuh", v(daily.subuh()));
-            row.put("syuruk", v(daily.syuruk()));
-            row.put("duha", v(daily.duha()));
-            row.put("zuhur", v(daily.zuhur()));
-            row.put("asar", v(daily.asar()));
-            row.put("magrib", v(daily.magrib()));
-            row.put("isya", v(daily.isya()));
-            row.put("nisfuLail", v(daily.nisfuLail()));
-            results.add(row);
+            SalatDailyResult daily = harian(tgl, bln, thn, gLon, gLat, elev, tmZn, prayerMethod, iht, null);
+            results.add(new SalatHarian(tgl, bln, thn, jd, daily));
         }
 
         return results;

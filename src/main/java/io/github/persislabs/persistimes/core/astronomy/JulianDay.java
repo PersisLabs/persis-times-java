@@ -196,50 +196,54 @@ public class JulianDay {
     }
 
     /**
-     * Julian Day → Kalender Hijriah (aritmetik/urfi).
+     * Julian Day → Kalender Hijriah (aritmetik/urfi), API paritas Dart. Untuk kode baru, pakai
+     * {@link #jdKeHijriah(double, double, int, int)} yang mengembalikan {@link TanggalHijriah}.
      *
      * <p>{@code optResult}: {@code ""} (string lengkap), {@code HRH}/{@code NHRH}, {@code TGLH}, {@code BLNH},
      * {@code NMBLNH}, {@code THNH}. Mengembalikan {@link Integer} untuk TGLH/BLNH/THNH, selain itu {@link String}.
      */
     public Object jdkh(double jd, double timeZone, double hCalE, double hCalL, String optResult) {
-        double cjd = jd + 0.5 + timeZone / 24;
-        double cjdn = Math.floor(cjd);
-
-        double dltD = epoch(hCalE);
-        double lyCor = leapYearCorrection(hCalL);
-
-        double hCalDN = cjdn - dltD;
-        double x2 = Math.floor((30 * hCalDN + 29 - lyCor) / 10631);
-        double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631.0);
-        double x1 = Math.floor((11 * Math.floor(r2 / 30) + 5) / 325);
-        double r1 = mf.mod(11 * Math.floor(r2 / 30) + 5, 325.0);
-
-        int hCalD = Dart.toInt(Math.floor(r1 / 11) + 1);
-        int hCalM = Dart.toInt(x1) + 1;
-        int hCalY = Dart.toInt(x2) + 1;
-
-        int noHrH = Dart.toInt(mf.mod(cjdn, 7));
-        String nmHrH = NM_HR_H[noHrH];
-        String nmBlnH = NAMA_BULAN_HIJRIAH.get(hCalM - 1);
-
+        TanggalHijriah h = hijriahDariJd(jd, timeZone, hCalE, hCalL);
         switch (clean(optResult)) {
             case "NHRH":
             case "HRH":
-                return nmHrH;
+                return h.namaHari();
             case "TGLH":
             case "TGL":
-                return hCalD;
+                return h.tanggal();
             case "BLNH":
             case "BLN":
-                return hCalM;
+                return h.bulan();
             case "NMBLNH":
-                return nmBlnH;
+                return h.namaBulan();
             case "THNH":
             case "THN":
-                return hCalY;
+                return h.tahun();
             default:
-                return nmHrH + ", " + hCalD + " " + nmBlnH + " " + hCalY;
+                return h.format();
         }
+    }
+
+    /** {@link #jdKeHijriah(double, double, int, int)} dengan epoch Jumat 16 Juli 622 M dan pola kabisat 2. */
+    public TanggalHijriah jdKeHijriah(double jd, double timeZone) {
+        return jdKeHijriah(jd, timeZone, 2, 2);
+    }
+
+    /**
+     * Julian Day → tanggal Hijriah aritmetik (urfi).
+     *
+     * @param jd Julian Day
+     * @param timeZone zona waktu (jam) untuk menentukan hari lokal
+     * @param hCalE epoch: 1 = Kamis 15 Juli 622 M, 2 = Jumat 16 Juli 622 M
+     * @param hCalL pola tahun kabisat 1–4 (2 = pola paling umum)
+     */
+    public TanggalHijriah jdKeHijriah(double jd, double timeZone, int hCalE, int hCalL) {
+        return hijriahDariJd(jd, timeZone, hCalE, hCalL);
+    }
+
+    private TanggalHijriah hijriahDariJd(double jd, double timeZone, double hCalE, double hCalL) {
+        double cjdn = Math.floor(jd + 0.5 + timeZone / 24);
+        return hijriah(cjdn, hCalE, hCalL, Dart.toInt(mf.mod(cjdn, 7)));
     }
 
     /** Kalender Hijriah (aritmetik) → Chronological Julian Day Number. */
@@ -260,17 +264,69 @@ public class JulianDay {
     }
 
     /**
-     * Chronological Julian Day Number → Kalender Hijriah (aritmetik).
+     * Chronological Julian Day Number → Kalender Hijriah (aritmetik), API paritas Dart. Untuk kode baru, pakai
+     * {@link #cjdnKeHijriah(double, int, int)} yang mengembalikan {@link TanggalHijriah}.
      *
      * <p>{@code optResult}: {@code TGLH}, {@code BLNH}, {@code THNH} ({@link Integer}), {@code NMBLNH},
      * {@code NMHRH}, {@code PASARAN} ({@link String}).
      */
     public Object cjdnkh(double cjdn, double hCalE, double hCalL, String optResult) {
+        TanggalHijriah h = hijriahDariCjdn(cjdn, hCalE, hCalL);
+        switch (clean(optResult)) {
+            case "TGLH":
+            case "TGL":
+                return h.tanggal();
+            case "BLNH":
+            case "BLN":
+                return h.bulan();
+            case "THNH":
+            case "THN":
+                return h.tahun();
+            case "NMBLNH":
+            case "BULAN":
+                return h.namaBulan();
+            case "NMHRH":
+            case "HARI":
+            case "HR":
+                return h.namaHari();
+            case "NMPSM":
+            case "PASARAN":
+            case "PS":
+                return h.pasaran();
+            default:
+                return h.namaHari() + ", " + h.tanggal() + ", " + h.namaBulan() + ", " + h.tahun();
+        }
+    }
+
+    /** {@link #cjdnKeHijriah(double, int, int)} dengan epoch Jumat 16 Juli 622 M dan pola kabisat 2. */
+    public TanggalHijriah cjdnKeHijriah(double cjdn) {
+        return cjdnKeHijriah(cjdn, 2, 2);
+    }
+
+    /**
+     * Chronological Julian Day Number → tanggal Hijriah aritmetik (urfi).
+     *
+     * @param hCalE epoch: 1 = Kamis 15 Juli 622 M, 2 = Jumat 16 Juli 622 M
+     * @param hCalL pola tahun kabisat 1–4 (2 = pola paling umum)
+     */
+    public TanggalHijriah cjdnKeHijriah(double cjdn, int hCalE, int hCalL) {
+        return hijriahDariCjdn(cjdn, hCalE, hCalL);
+    }
+
+    private TanggalHijriah hijriahDariCjdn(double cjdn, double hCalE, double hCalL) {
+        return hijriah(cjdn, hCalE, hCalL, Dart.toInt(cjdn - 7 * Math.floor(cjdn / 7)));
+    }
+
+    /**
+     * Inti {@code jdkh}/{@code cjdnkh}. Indeks hari dihitung pemanggil karena kedua fungsi Dart memakai rumus
+     * modulo yang berbeda.
+     */
+    private TanggalHijriah hijriah(double cjdn, double hCalE, double hCalL, int noHrH) {
         double dltD = epoch(hCalE);
         double lyCor = leapYearCorrection(hCalL);
 
         double hCalDN = cjdn - dltD;
-        double x2 = Math.floor((30.0 * hCalDN + 29.0 - lyCor) / 10631);
+        double x2 = Math.floor((30 * hCalDN + 29 - lyCor) / 10631);
         double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631);
         double x1 = Math.floor((11 * Math.floor(r2 / 30) + 5) / 325);
         double r1 = mf.mod(11 * Math.floor(r2 / 30) + 5, 325);
@@ -278,37 +334,10 @@ public class JulianDay {
         int hCalD = Dart.toInt(Math.floor(r1 / 11) + 1);
         int hCalM = Dart.toInt(x1) + 1;
         int hCalY = Dart.toInt(x2) + 1;
-
-        String nmBlnH = NAMA_BULAN_HIJRIAH.get(hCalM - 1);
-        int noHrH = Dart.toInt(cjdn - 7 * Math.floor(cjdn / 7));
         int noPsH = Dart.toInt(cjdn - 5 * Math.floor(cjdn / 5));
-        String nmHrH = NM_HR_H[noHrH];
-        String nmPsH = NM_PS_H[noPsH];
 
-        switch (clean(optResult)) {
-            case "TGLH":
-            case "TGL":
-                return hCalD;
-            case "BLNH":
-            case "BLN":
-                return hCalM;
-            case "THNH":
-            case "THN":
-                return hCalY;
-            case "NMBLNH":
-            case "BULAN":
-                return nmBlnH;
-            case "NMHRH":
-            case "HARI":
-            case "HR":
-                return nmHrH;
-            case "NMPSM":
-            case "PASARAN":
-            case "PS":
-                return nmPsH;
-            default:
-                return nmHrH + ", " + hCalD + ", " + nmBlnH + ", " + hCalY;
-        }
+        return new TanggalHijriah(hCalD, hCalM, hCalY, NAMA_BULAN_HIJRIAH.get(hCalM - 1), NM_HR_H[noHrH],
+                NM_PS_H[noPsH]);
     }
 
     private static String clean(String opt) {

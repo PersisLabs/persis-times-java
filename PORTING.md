@@ -83,6 +83,8 @@ Sudah tersedia (jangan ditulis ulang): `core.Dart`, `core.DataStore`, `core.math
 - **Enum TS** → Java `enum` dengan konstanta UPPER_SNAKE dan method `public String value()` yang mengembalikan string
   TS/Dart persis (lihat `TimeScale`). Harness paritas memakai `value()` saat membandingkan.
 - `string | number` (mis. `jdkh` dengan `optResult`) → `Object` (`String` atau `Integer`), didokumentasikan.
+  Sediakan juga versi bertipe di sampingnya bila sering dipakai (mis. `jdKeHijriah` → `TanggalHijriah`) dan
+  arahkan API paritas ke implementasi yang sama, supaya keduanya tidak bisa berbeda hasil.
 - Array TS `number[]` → `double[]` bila panjang tetap/hanya dibaca; `List<Double>`/`List<T>` bila dibangun dinamis
   (`push`). `Record<string, T>`/`Map` → `Map<String, T>` (`LinkedHashMap` agar urutan sama).
 - `undefined` dan `null` → `null`.

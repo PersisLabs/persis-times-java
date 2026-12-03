@@ -2,6 +2,7 @@ package io.github.persislabs.persistimes.examples;
 
 import io.github.persislabs.persistimes.core.Dart;
 import io.github.persislabs.persistimes.core.astronomy.JulianDay;
+import io.github.persislabs.persistimes.core.astronomy.TanggalHijriah;
 import io.github.persislabs.persistimes.service.CalendarService;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -61,9 +62,8 @@ public final class Contoh03KalenderHijriah {
         System.out.println("\nJD 2 Des 2026 19:30 WIB = " + Dart.jsStr(jdNow));
         System.out.println("Kembali ke Masehi       = " + jd.jdkm(jdNow, 7) + " (jam " + jd.jdkm(jdNow, 7, "JAMDES")
                 + ")");
-        // jdkh/cjdnkh mengembalikan Object: String untuk teks, Integer untuk TGLH/BLNH/THNH.
-        System.out.println("Hijriah aritmetik       = " + jd.jdkh(jdNow, 7, 2, 2));
-        double cjdn = Math.floor(jdNow + 0.5 + 7.0 / 24);
-        System.out.println("Hari pasaran            = " + jd.cjdnkh(cjdn, "HARI") + " " + jd.cjdnkh(cjdn, "PASARAN"));
+        TanggalHijriah h = jd.jdKeHijriah(jdNow, 7); // record: tanggal, bulan, tahun, namaBulan, namaHari, pasaran
+        System.out.println("Hijriah aritmetik       = " + h.format());
+        System.out.println("Hari pasaran            = " + h.namaHari() + " " + h.pasaran());
     }
 }

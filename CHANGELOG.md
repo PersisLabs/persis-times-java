@@ -5,6 +5,24 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), ve
 
 ## [Unreleased]
 
+### Ditambahkan
+
+- API bertipe yang lebih nyaman di samping API paritas Dart (yang tetap ada dan tidak berubah):
+  - `Ihtiyath` (record + builder, `Ihtiyath.NONE`, `Ihtiyath.semua(n)`) dan overload
+    `SalatService.waktuSalatHarian(..., PrayerMethod, Ihtiyath[, boolean isRamadan])` serta versi `LocalDate`,
+    menggantikan 8 argumen `Integer` nullable.
+  - `SalatService.jadwalSalat(LocalDate awal, LocalDate akhir, ...)` → `List<SalatHarian>` sebagai pengganti bertipe
+    `getSalatRange` (`List<Map<String, Object>>`).
+  - `SalatDailyResult.asMap()`: semua waktu salat berurutan.
+  - `TanggalHijriah` (record) + `JulianDay.jdKeHijriah(...)` / `cjdnKeHijriah(...)` sebagai pengganti bertipe
+    `jdkh`/`cjdnkh` yang mengembalikan `Object`.
+- Contoh README 01 dan 03 memakai API baru (output tidak berubah).
+
+### Diubah
+
+- `jdkh`/`cjdnkh` dan `getSalatRange` kini memakai implementasi yang sama dengan versi bertipenya; hasil tetap identik
+  (diuji terhadap seluruh fixture paritas dan perbandingan langsung lama vs baru).
+
 ## [0.1.0] - 2026-12-03
 
 Rilis pertama. Port Java 1:1 dari library Dart [`persis_times`](https://pub.dev/packages/persis_times) v1.0.47,
