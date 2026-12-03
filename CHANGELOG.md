@@ -5,6 +5,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Ditambahkan
 
 - API bertipe yang lebih nyaman di samping API paritas Dart (yang tetap ada dan tidak berubah):
@@ -69,5 +71,6 @@ paritas dan ditandai `// CATATAN:` di kode sumber.
 - Untuk gerhana Matahari non-sentral, nilai `lebar` jalur bisa sangat besar dan tak bermakna (bayangan tidak
   mengenai Bumi); perlakukan nilai di atas ±1e5 km sebagai tidak terdefinisi.
 
-[Unreleased]: https://github.com/PersisLabs/persis-times-java/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/PersisLabs/persis-times-java/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/PersisLabs/persis-times-java/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/PersisLabs/persis-times-java/releases/tag/v0.1.0

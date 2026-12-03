@@ -27,7 +27,7 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.persislabs:persis-times:0.1.0")
+    implementation("io.github.persislabs:persis-times:0.2.0")
 }
 ```
 
@@ -37,7 +37,7 @@ Maven:
 <dependency>
     <groupId>io.github.persislabs</groupId>
     <artifactId>persis-times</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
