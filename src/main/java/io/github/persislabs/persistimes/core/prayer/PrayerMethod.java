@@ -54,6 +54,13 @@ public final class PrayerMethod {
             new PrayerMethod("Egyptian General Authority of Survey", -19.5, -17.5);
     public static final PrayerMethod ISLAMIC_SOCIETY_NORTH_AMERICA =
             new PrayerMethod("Islamic Society of North America", -18.0, -18.0);
+    /**
+     * ISNA dengan sudut ketetapannya, Subuh −15° dan Isya −15° (juga dipakai praytimes.org dan Adhan). Tidak termasuk
+     * {@link #PREDEFINED}: entri {@link #ISLAMIC_SOCIETY_NORTH_AMERICA} (−18°/−18°) dipertahankan agar identik dengan
+     * Dart.
+     */
+    public static final PrayerMethod ISLAMIC_SOCIETY_NORTH_AMERICA_15 =
+            new PrayerMethod("Islamic Society of North America (15°)", -15.0, -15.0);
     public static final PrayerMethod MUSLIM_WORLD_LEAGUE = new PrayerMethod("Muslim World League", -18.0, -17.0);
     public static final PrayerMethod UNIVERSITY_ISLAMIC_SCIENCE_KARACHI =
             new PrayerMethod("University of Islamic Science, Karachi", -18.0, -18.0);

@@ -26,6 +26,9 @@ import java.util.Locale;
  * elipsoid, Vincenty), bayangan kiblat harian, rashdul kiblat (Matahari &amp; Bulan) dan antipoda Ka'bah.
  */
 public class ArahKiblat {
+    /** Jari-jari rata-rata Bumi (km), IUGG R₁. */
+    public static final double R_RATA_RATA_KM = 6371.0088;
+
     public final JulianDay julianDay = new JulianDay();
     public final DynamicalTime dynamicalTime = new DynamicalTime();
     public final MathFunction mf = new MathFunction();
@@ -160,6 +163,19 @@ public class ArahKiblat {
 
         double s = (6378.137 * d) / 57.2957795;
         return s;
+    }
+
+    /**
+     * Jarak ke Ka'bah (km) di bola dengan jari-jari rata-rata Bumi {@link #R_RATA_RATA_KM} (IUGG 6.371,0088 km).
+     * {@link #jarakQiblatSpherical} memakai jari-jari ekuator 6.378,137 km sehingga ±0,1% lebih panjang.
+     */
+    public double jarakQiblatSphericalRataRata(double gLon, double gLat) {
+        return jarakQiblatSphericalRataRata(gLon, gLat, R_RATA_RATA_KM);
+    }
+
+    /** Jarak ke Ka'bah (km) di bola dengan jari-jari {@code radiusKm}. */
+    public double jarakQiblatSphericalRataRata(double gLon, double gLat, double radiusKm) {
+        return (jarakQiblatSpherical(gLon, gLat) * radiusKm) / 6378.137;
     }
 
     /** Jarak ke Ka'bah (km) dengan koreksi elipsoid (metode Andoyer–Lambert). */
@@ -400,9 +416,23 @@ public class ArahKiblat {
 
     /**
      * Rashdul kiblat Bulan sepanjang tahun {@code tahun}: hari-hari ketika deklinasi Bulan saat transit di Makkah
-     * berselisih ≤ 0,5° dari lintang Ka'bah.
+     * berselisih ≤ 0,5° dari lintang Ka'bah. Identik dengan Dart: {@code jdTransit} kurang 0,5 hari, sehingga waktu
+     * dan deklinasi diambil 12 jam terlalu awal (sudut waktu Bulan di Makkah ±180°, kulminasi bawah). Lihat
+     * {@link #rashdulQiblatBulan(int, double, boolean)} untuk versi koreksi.
      */
     public List<QiblaEventResult> rashdulQiblatBulan(int tahun, double tmZn) {
+        return rashdulQiblatBulan(tahun, tmZn, false);
+    }
+
+    /**
+     * Rashdul kiblat Bulan: Bulan berkulminasi di Makkah dengan deklinasi ≤ 0,5° dari lintang Ka'bah.
+     * {@code koreksi} = {@code false}: identik dengan Dart (kulminasi bawah). {@code true}: mencari kulminasi atas
+     * langsung dari sudut waktu Bulan (iterasi Newton), satu kejadian per kulminasi dalam tahun itu.
+     */
+    public List<QiblaEventResult> rashdulQiblatBulan(int tahun, double tmZn, boolean koreksi) {
+        if (koreksi) {
+            return rashdulQiblatBulanKoreksi(tahun, tmZn);
+        }
         double latK = 21.0 + 25.0 / 60.0 + 21.02 / 3600.0;
         double lonK = 39.0 + 49.0 / 60.0 + 34.27 / 3600.0;
         double tzK = 3.0;
@@ -441,5 +471,51 @@ public class ArahKiblat {
         }
 
         return results;
+    }
+
+    private static double wrap180(double v) {
+        return ((((v + 180) % 360) + 360) % 360) - 180;
+    }
+
+    /** Kulminasi atas Bulan di Makkah sepanjang {@code tahun} (UT) yang deklinasinya ≤ 0,5° dari lintang Ka'bah. */
+    private List<QiblaEventResult> rashdulQiblatBulanKoreksi(int tahun, double tmZn) {
+        double latK = 21.0 + 25.0 / 60.0 + 21.02 / 3600.0;
+        double lonK = 39.0 + 49.0 / 60.0 + 34.27 / 3600.0;
+        double lhaRate = 347.81; // laju rata-rata sudut waktu Bulan (°/hari)
+
+        double start = julianDay.kmjd(1, 1, tahun, 0, 0);
+        double end = julianDay.kmjd(1, 1, tahun + 1, 0, 0);
+        List<QiblaEventResult> results = new ArrayList<>();
+        // Langkah 1 hari < 1 hari Bulan (24j 50m), jadi tidak ada kulminasi yang terlewat; duplikat dibuang.
+        for (double jd0 = start; jd0 < end; jd0 += 1) {
+            double jd = jd0 - lhaBulanKabah(jd0, lonK) / lhaRate;
+            for (int i = 0; i < 4; i++) {
+                jd -= lhaBulanKabah(jd, lonK) / lhaRate;
+            }
+            if (jd < start || jd >= end || adaDuplikat(results, jd)) {
+                continue;
+            }
+            double dm = mn.moonGeocentricDeclination(jd, dynamicalTime.deltaT(jd));
+            double selisih = Math.abs(dm - latK);
+            if (selisih <= 0.5) {
+                double jamDes = Dart.parseFloat(julianDay.jdkm(jd, tmZn, "JAM DES"));
+                results.add(new QiblaEventResult(jd, jamDes, 90.0 - selisih, dm));
+            }
+        }
+        results.sort((a, b) -> Double.compare(a.jd(), b.jd()));
+        return results;
+    }
+
+    private double lhaBulanKabah(double jd, double lonK) {
+        return wrap180(mn.moonGeocentricGreenwichHourAngle(jd, dynamicalTime.deltaT(jd)) + lonK);
+    }
+
+    private static boolean adaDuplikat(List<QiblaEventResult> results, double jd) {
+        for (QiblaEventResult e : results) {
+            if (Math.abs(e.jd() - jd) < 0.5) {
+                return true;
+            }
+        }
+        return false;
     }
 }

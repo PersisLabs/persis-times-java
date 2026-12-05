@@ -5,6 +5,32 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), ve
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
+Perilaku bawaan **tidak berubah** (tetap identik dengan Dart `persis_times` 1.0.47, seluruh uji paritas lulus).
+Ditambahkan opsi koreksi opt-in, sama dengan port TypeScript `@persislabs/persis-times` 0.2.0 dan 0.3.0
+([falak-libs#21](https://github.com/PersisLabs/falak-libs/issues/21),
+[falak-libs#22](https://github.com/PersisLabs/falak-libs/issues/22)).
+
+### Ditambahkan
+
+- `DynamicalTime.setModel(DeltaTModel.KOREKSI)` (enum `DeltaTModel` = `PERSIS` | `KOREKSI`): ΔT memakai koefisien
+  Espenak–Meeus NASA yang benar dan observasi IERS 1973–2027 (disambung bertahap ke polinomial sampai 2050).
+  Berlaku global untuk seluruh library, termasuk kalender, hisab, dan gerhana. Versi Dart salah ketik di empat
+  rentang (1800–1860, 1860–1900, 1900–1920, 1986–2005), sehingga ΔT 1800–1860 bernilai hingga −70.000 detik dan
+  panjang bulan Hijriah 1246–1276 H menjadi tidak wajar. Dengan model koreksi, semua bulan di rentang itu bernilai
+  29–30 hari. Juga `DynamicalTime.model()` dan `deltaTKoreksi(jd)`.
+- `PrayerMethod.ISLAMIC_SOCIETY_NORTH_AMERICA_15`: ISNA dengan sudut ketetapannya, −15°/−15° (tidak masuk
+  `PREDEFINED`).
+- Overload `HisabAwalBulanService.hitung(..., boolean koreksiTrue)`: `moonGeo.longitudeTrue`/`latitudeTrue` berisi
+  nilai geometris tanpa nutasi, bukan nilai apparent.
+- `ArahKiblat.jarakQiblatSphericalRataRata(gLon, gLat[, radiusKm])` dan konstanta `ArahKiblat.R_RATA_RATA_KM`
+  (6.371,0088 km).
+- Overload `ArahKiblat.rashdulQiblatBulan(tahun, tmZn, boolean koreksi)` dan
+  `QiblaService.getRashdulBulanRange(tahunAwal, tahunAkhir, tmZn, boolean koreksi)`: rashdul kiblat Bulan pada
+  kulminasi atas. Versi Dart (bawaan) menghitung `jdTransit` 0,5 hari terlalu awal, sehingga waktu dan deklinasinya
+  milik kulminasi bawah (sudut waktu Bulan di Makkah ±180°).
+
 ## [0.2.0] - 2026-12-03
 
 ### Ditambahkan
@@ -71,6 +97,7 @@ paritas dan ditandai `// CATATAN:` di kode sumber.
 - Untuk gerhana Matahari non-sentral, nilai `lebar` jalur bisa sangat besar dan tak bermakna (bayangan tidak
   mengenai Bumi); perlakukan nilai di atas ±1e5 km sebagai tidak terdefinisi.
 
-[Unreleased]: https://github.com/PersisLabs/persis-times-java/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/PersisLabs/persis-times-java/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/PersisLabs/persis-times-java/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/PersisLabs/persis-times-java/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/PersisLabs/persis-times-java/releases/tag/v0.1.0

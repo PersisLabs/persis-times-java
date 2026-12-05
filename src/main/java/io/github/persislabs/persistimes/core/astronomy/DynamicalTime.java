@@ -1,5 +1,7 @@
 package io.github.persislabs.persistimes.core.astronomy;
 
+import java.util.Objects;
+
 /**
  * Created by IntelliJ IDEA.
  * Project : persis-times-java
@@ -13,8 +15,27 @@ package io.github.persislabs.persistimes.core.astronomy;
 /** Port {@code DynamicalTime} (persis_times/lib/src/core/astronomy/dynamical_time.dart). */
 public class DynamicalTime {
 
+    private static volatile DeltaTModel activeModel = DeltaTModel.PERSIS;
+
+    /**
+     * Pilih model ΔT untuk seluruh library (dipakai juga di dalam kalender, hisab, dan gerhana). Bawaan
+     * {@link DeltaTModel#PERSIS} = identik dengan aplikasi PERSIS TIMES. {@link DeltaTModel#KOREKSI} = koefisien NASA
+     * yang benar + IERS. Pengaturan ini global (statis) untuk seluruh JVM.
+     */
+    public static void setModel(DeltaTModel model) {
+        activeModel = Objects.requireNonNull(model, "model");
+    }
+
+    /** Model ΔT yang sedang aktif. */
+    public static DeltaTModel model() {
+        return activeModel;
+    }
+
     /** ΔT (detik) dengan koreksi percepatan pasang-surut di luar 1955–2005. */
     public double deltaT(double jd) {
+        if (activeModel == DeltaTModel.KOREKSI) {
+            return deltaTKoreksi(jd, true);
+        }
         double[] p = deltaTPolynomial(jd);
         double dY = p[0];
         double dltT = p[1];
@@ -27,7 +48,15 @@ public class DynamicalTime {
 
     /** ΔT (detik) tanpa koreksi percepatan pasang-surut. */
     public double deltaT2(double jd) {
+        if (activeModel == DeltaTModel.KOREKSI) {
+            return deltaTKoreksi(jd, false);
+        }
         return deltaTPolynomial(jd)[1];
+    }
+
+    /** ΔT (detik) model {@link DeltaTModel#KOREKSI}, tanpa mengubah model aktif. */
+    public double deltaTKoreksi(double jd) {
+        return deltaTKoreksi(jd, true);
     }
 
     public double jde(double jd) {
@@ -171,5 +200,87 @@ public class DynamicalTime {
         }
 
         return new double[] {dY, dltT};
+    }
+
+    /**
+     * Polinom Espenak–Meeus (NASA, https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html) dengan koefisien benar:
+     * {@code [dY, dltT]}. Versi Dart salah ketik di 1800–1860 (suku t⁶ ×10), 1860–1900 (suku t⁵ ×10), 1900–1920
+     * (suku t⁴ hilang), dan 1986–2005 (suku t⁴ ×10). Akibatnya ΔT 1800–1860 bernilai hingga −70.000 detik, sehingga
+     * awal bulan Hijriah 1246–1276 H bergeser. Di luar 1600–2005 nilainya sama dengan versi Dart.
+     */
+    private static double[] deltaTPolynomialKoreksi(double jd) {
+        double[] base = deltaTPolynomial(jd);
+        double dY = base[0];
+        double dltT = base[1];
+        if (dY > 1800 && dY <= 1860) {
+            double t = dY - 1800;
+            dltT =
+                13.72
+                - 0.332447 * t
+                + 0.0068612 * Math.pow(t, 2)
+                + 0.0041116 * Math.pow(t, 3)
+                - 0.00037436 * Math.pow(t, 4)
+                + 0.0000121272 * Math.pow(t, 5)
+                - 0.0000001699 * Math.pow(t, 6)
+                + 0.000000000875 * Math.pow(t, 7);
+        } else if (dY > 1860 && dY <= 1900) {
+            double t = dY - 1860;
+            dltT = 7.62 + 0.5737 * t - 0.251754 * Math.pow(t, 2) + 0.01680668 * Math.pow(t, 3)
+                - 0.0004473624 * Math.pow(t, 4) + Math.pow(t, 5) / 233174;
+        } else if (dY > 1900 && dY <= 1920) {
+            double t = dY - 1900;
+            dltT = -2.79 + 1.494119 * t - 0.0598939 * Math.pow(t, 2) + 0.0061966 * Math.pow(t, 3)
+                - 0.000197 * Math.pow(t, 4);
+        } else if (dY > 1986 && dY <= 2005) {
+            double t = dY - 2000;
+            dltT = 63.86 + 0.3345 * t - 0.060374 * Math.pow(t, 2) + 0.0017275 * Math.pow(t, 3)
+                + 0.000651814 * Math.pow(t, 4) + 0.00002373599 * Math.pow(t, 5);
+        }
+        return new double[] {dY, dltT};
+    }
+
+    /** ΔT (detik) awal tahun 1973–2027 dari IERS/USNO (2027: prediksi IERS Bulletin A). */
+    private static final int IERS_FIRST = 1973;
+    private static final double[] IERS_TABLE = {
+        43.37, 44.49, 45.48, 46.46, 47.52, 48.53, 49.59, 50.54, 51.38, 52.17, 52.96, 53.79, 54.34, 54.87, 55.32,
+        55.82, 56.3, 56.86, 57.57, 58.31, 59.12, 59.98, 60.78, 61.63, 62.29, 62.97, 63.47, 63.83, 64.09, 64.3, 64.47,
+        64.57, 64.69, 64.85, 65.15, 65.46, 65.78, 66.07, 66.32, 66.6, 66.91, 67.28, 67.64, 68.1, 68.59, 68.97, 69.22,
+        69.36, 69.36, 69.29, 69.2, 69.18, 69.2, 69.2, 69.2,
+    };
+    private static final int IERS_LAST = IERS_FIRST + IERS_TABLE.length - 1;
+    /** Setelah tabel, selisih terhadap polinomial diperkecil bertahap sampai tahun ini agar tidak melompat. */
+    private static final int IERS_BLEND_END = 2050;
+
+    private static double iers(double dY) {
+        int i = (int) Math.min(Math.floor(dY - IERS_FIRST), IERS_TABLE.length - 2);
+        double f = dY - IERS_FIRST - i;
+        return IERS_TABLE[i] + (IERS_TABLE[i + 1] - IERS_TABLE[i]) * f;
+    }
+
+    /** Koreksi percepatan pasang-surut yang dipakai {@code deltaT} di luar 1955–2005. */
+    private static double tidal(double dY) {
+        if (dY < 1955 || dY > 2005) {
+            double diff = dY - 1955;
+            return -0.000012932 * (diff * diff);
+        }
+        return 0;
+    }
+
+    /** ΔT model koreksi; {@code withTidal} = sertakan koreksi pasang-surut (seperti {@code deltaT}). */
+    private static double deltaTKoreksi(double jd, boolean withTidal) {
+        double[] p = deltaTPolynomialKoreksi(jd);
+        double dY = p[0];
+        double dltT = p[1];
+        if (dY >= IERS_FIRST && dY <= IERS_LAST) {
+            return iers(dY);
+        }
+        double model = dltT + (withTidal ? tidal(dY) : 0);
+        if (dY > IERS_LAST && dY < IERS_BLEND_END) {
+            double modelAtLast = 67.62 + 0.3645 * (IERS_LAST - 2015) + 0.0039755 * Math.pow(IERS_LAST - 2015, 2)
+                + (withTidal ? tidal(IERS_LAST) : 0);
+            double gap = IERS_TABLE[IERS_TABLE.length - 1] - modelAtLast;
+            return model + gap * (1 - (dY - IERS_LAST) / (IERS_BLEND_END - IERS_LAST));
+        }
+        return model;
     }
 }

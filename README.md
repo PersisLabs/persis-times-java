@@ -30,7 +30,7 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.persislabs:persis-times:0.2.0")
+    implementation("io.github.persislabs:persis-times:0.3.0")
 }
 ```
 
@@ -40,7 +40,7 @@ Maven:
 <dependency>
     <groupId>io.github.persislabs</groupId>
     <artifactId>persis-times</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -67,6 +67,34 @@ port TypeScript dan PHP.
 | `lunar` | gerhana Bulan | 517 |
 | `solar` | gerhana Matahari | 511 |
 | `extras` | kriteria visibilitas, Kastner, Vincenty, hari raya, fase Bulan | 1.023 |
+
+### Opsi koreksi (opt-in)
+
+Beberapa perilaku Dart 1.0.47 menyimpang dari rujukan ([falak-libs#21](https://github.com/PersisLabs/falak-libs/issues/21),
+[falak-libs#22](https://github.com/PersisLabs/falak-libs/issues/22)). Bawaannya dibiarkan identik dengan aplikasi
+PERSIS TIMES (uji paritas tetap lulus); koreksinya bisa dipilih, sama seperti port TypeScript 0.3.0:
+
+```java
+import io.github.persislabs.persistimes.core.astronomy.DeltaTModel;
+import io.github.persislabs.persistimes.core.astronomy.DynamicalTime;
+import io.github.persislabs.persistimes.core.prayer.PrayerMethod;
+import io.github.persislabs.persistimes.core.qibla.ArahKiblat;
+import io.github.persislabs.persistimes.service.HisabAwalBulanService;
+import io.github.persislabs.persistimes.service.QiblaService;
+
+// ΔT dengan koefisien NASA yang benar + observasi IERS. Berlaku global untuk seluruh library
+// (kalender, hisab, gerhana). Memperbaiki panjang bulan tidak wajar di 1246–1276 H.
+DynamicalTime.setModel(DeltaTModel.KOREKSI);   // kembali ke bawaan: DeltaTModel.PERSIS
+
+PrayerMethod.ISLAMIC_SOCIETY_NORTH_AMERICA_15;  // ISNA −15°/−15° (entri bawaan tetap −18°/−18°)
+new ArahKiblat().jarakQiblatSphericalRataRata(106.8456, -6.2088); // jari-jari rata-rata 6.371,0088 km
+
+// Argumen terakhir koreksiTrue = true: longitudeTrue/latitudeTrue Bulan bernilai geometris
+new HisabAwalBulanService().hitung(9, 1447, 106.8456, -6.2088, 7, 8, 1010, 27, 0, 0, true);
+
+// Argumen terakhir koreksi = true: rashdul Bulan pada kulminasi atas (bawaan: kulminasi bawah, seperti Dart)
+new QiblaService().getRashdulBulanRange(2026, 2026, 7, true);
+```
 
 ## Konvensi
 

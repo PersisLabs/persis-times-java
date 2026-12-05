@@ -38,6 +38,17 @@ public class HisabAwalBulanService {
      */
     public HisabAwalBulanResult hitung(int blnH, int thnH, double gLon, double gLat, double tmZn, double elev,
             double pres, double temp, int tbhHari, int optKriteria) {
+        return hitung(blnH, thnH, gLon, gLat, tmZn, elev, pres, temp, tbhHari, optKriteria, false);
+    }
+
+    /**
+     * Seperti {@link #hitung(int, int, double, double, double, double, double, double, int, int)}, dengan opsi
+     * {@code koreksiTrue}: {@code true} = {@code moonGeo.longitudeTrue}/{@code latitudeTrue} berisi nilai geometris
+     * (tanpa nutasi Δψ/aberasi), sesuai Meeus bab 47. {@code false} (bawaan) = identik dengan Dart, yang mengisinya
+     * dengan nilai apparent.
+     */
+    public HisabAwalBulanResult hitung(int blnH, int thnH, double gLon, double gLat, double tmZn, double elev,
+            double pres, double temp, int tbhHari, int optKriteria, boolean koreksiTrue) {
         // CATATAN: parameter optKriteria tidak dipakai di Dart (kode awalBulanJD dikomentari).
         MoonFunction mo = new MoonFunction();
         MoonLongitude ml = new MoonLongitude();
@@ -130,9 +141,11 @@ public class HisabAwalBulanService {
         // Data Bulan Geosentris
         // CATATAN: opsi "true"/"apparent" (huruf kecil) tidak cocok dengan "True"/"Appa" di MoonLongitude/MoonLatitude,
         // sehingga longitudeTrue & latitudeTrue sebenarnya bernilai apparent (cabang default) — sama dengan Dart.
-        double moonGeocentricLongitudeTrue = ml.moonGeocentricLongitude(sunsetJD, deltaT, "true");
+        // Opsi koreksiTrue memakai "True" agar nilainya geometris.
+        String optTrue = koreksiTrue ? "True" : "true";
+        double moonGeocentricLongitudeTrue = ml.moonGeocentricLongitude(sunsetJD, deltaT, optTrue);
         double moonGeocentricLongitudeApparent = ml.moonGeocentricLongitude(sunsetJD, deltaT, "apparent");
-        double moonGeocentricLatitudeTrue = mb.moonGeocentricLatitude(sunsetJD, deltaT, "true");
+        double moonGeocentricLatitudeTrue = mb.moonGeocentricLatitude(sunsetJD, deltaT, optTrue);
         double moonGeocentricLatitudeApparent = mb.moonGeocentricLatitude(sunsetJD, deltaT, "apparent");
 
         double moonGeocentricRightAscension = mo.moonGeocentricRightAscension(sunsetJD, deltaT);

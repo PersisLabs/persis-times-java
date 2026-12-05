@@ -122,10 +122,18 @@ public class QiblaService {
 
     /** Rashdul kiblat Bulan per tahun dalam rentang. */
     public QiblaMoonYearlyResult getRashdulBulanRange(int tahunAwal, int tahunAkhir, double tmZn) {
+        return getRashdulBulanRange(tahunAwal, tahunAkhir, tmZn, false);
+    }
+
+    /**
+     * Rashdul kiblat Bulan per tahun dalam rentang. {@code koreksi} = {@code true}: kulminasi atas (lihat
+     * {@link ArahKiblat#rashdulQiblatBulan(int, double, boolean)}); {@code false} identik dengan Dart.
+     */
+    public QiblaMoonYearlyResult getRashdulBulanRange(int tahunAwal, int tahunAkhir, double tmZn, boolean koreksi) {
         List<QiblaMoonYearlyEvent> results = new ArrayList<>();
 
         for (int tahun = tahunAwal; tahun <= tahunAkhir; tahun++) {
-            List<QiblaEventResult> events = aq.rashdulQiblatBulan(tahun, tmZn);
+            List<QiblaEventResult> events = aq.rashdulQiblatBulan(tahun, tmZn, koreksi);
 
             results.add(new QiblaMoonYearlyEvent(tahun, events));
         }
